@@ -1,18 +1,19 @@
-from requests import Response ,APIView
+from rest_framework.response import Response 
+from rest_framework.views import APIView
 from product.models import Product
-from product.serializers import productSerializer
-
+from product.serializers import ProductSerializer
+from rest_framework import status
 class ProductView(APIView):
     def get(self, request):
         products = Product.objects.all()
-        serializer = productSerializer(products, many=True)
+        serializer = ProductSerializer(products, many=True)
         return Response(serializer.data)
     def post(self, request):
-        serializer = productSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
+     serializer = ProductSerializer(data=request.data)
+     if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class ProductDetailView(APIView):
     def get_object(self, pk):
@@ -23,12 +24,12 @@ class ProductDetailView(APIView):
 
     def get(self, request, pk):
         product = self.get_object(pk)
-        serializer = productSerializer(product)
+        serializer = ProductSerializer(product)
         return Response(serializer.data)
 
     def put(self, request, pk):
         product = self.get_object(pk)
-        serializer = productSerializer(product, data=request.data)
+        serializer = ProductSerializer(product, data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
